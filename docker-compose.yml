@@ -14,6 +14,9 @@ services:
     image: ${COMPASS_AUTH_IMAGE}
     env_file:
       - auth_settings.env
+    depends_on:
+      auth-db:
+        condition: service_healthy      
     restart: unless-stopped
 
   fhir:
@@ -23,6 +26,8 @@ services:
         target: /app/config/application.yaml
     env_file:
       - fhir.env
+    ports:
+      - "7070:8080"      
     depends_on:
       - db
 
@@ -50,8 +55,25 @@ services:
     volumes:
       - hapi_postgress_data:/var/lib/postgresql/data
 
+  auth-db:
+    image: ${POSTGRES_IMAGE}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-compass}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-compass}
+      POSTGRES_DB: ${DB_NAME:-compass_auth}
+    volumes:
+      - auth_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-compass} -d ${DB_NAME:-compass_auth}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10      
+
 configs:
   hapi:
      file: ./fhir/hapi.full.application.yaml
 volumes:
   hapi_postgress_data:
+  auth_db_data:
+  
