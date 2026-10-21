@@ -27,7 +27,7 @@ services:
     env_file:
       - fhir.env
     ports:
-      - "7070:8080"      
+      - "127.0.0.1:7070:8080"      
     depends_on:
       - db
 
