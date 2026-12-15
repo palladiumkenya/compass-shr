@@ -11,6 +11,9 @@ import urllib.request
 FHIR_URL = os.environ.get("FHIR_URL", "http://fhir:8080")
 AUTH_URL = os.environ.get("AUTH_URL", "http://compass-auth:7777")
 CSV_PATH = os.environ.get("CSV_PATH", "/app/all_emr_sites.csv")
+FACILITY_ID_SYSTEM = os.environ.get(
+    "FACILITY_ID_SYSTEM", "https://facilityregistry.health.go.ke"
+)
 
 
 def wait_for_fhir():
@@ -46,7 +49,7 @@ def get_token():
 
 
 def count_csv_rows():
-    with open(CSV_PATH, newline="", encoding="latin-1") as f:
+    with open(CSV_PATH, newline="", encoding="utf-8") as f:
         return sum(1 for _ in csv.DictReader(f))
 
 
@@ -59,7 +62,7 @@ def fhir_organization_total(token):
 
 
 def build_organization(row):
-    mfl_code = row["MFL_Code"].strip()
+    facility_id = row["Facility_ID"].strip()
 
     address = {
         "district": row["SubCounty"].strip(),
@@ -69,11 +72,11 @@ def build_organization(row):
 
     return {
         "resourceType": "Organization",
-        "id": mfl_code,
+        "id": facility_id,
         "identifier": [
             {
-                "system": "https://kmhfl.health.go.ke",
-                "value": mfl_code,
+                "system": FACILITY_ID_SYSTEM,
+                "value": facility_id,
             },
         ],
         "active": True,
@@ -111,7 +114,7 @@ def main():
     seeded = 0
     errors = 0
 
-    with open(CSV_PATH, newline="", encoding="latin-1") as f:
+    with open(CSV_PATH, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:
             resource = build_organization(row)

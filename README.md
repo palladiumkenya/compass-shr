@@ -39,7 +39,7 @@ All requests go through nginx on port 80.
 |----------|--------|-------------|
 | `/v1/hie-auth?key=<key>` | GET | Obtain a JWT token |
 | `/v1/shr-submission?resource=ServiceRequest` | POST | Submit a ServiceRequest |
-| `/v1/shr-referrals?facility_code=<mfl>` | GET | Fetch referrals for a facility |
+| `/v1/shr-referrals?facility_code=<facility_id>` | GET | Fetch referrals for a facility |
 
 All FHIR requests require `Authorization: Bearer <token>`.
 
